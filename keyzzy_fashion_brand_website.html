@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KEYZZY</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Didact+Gothic&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --black:#0a0a0a;--white:#f8f6f1;--cream:#ede9e0;--accent:#c8a96e;
+    --gray1:#1a1a1a;--gray2:#2d2d2d;--gray3:#888;--gray4:#bbb;
+    --font-serif:'Cormorant Garamond',serif;
+    --font-sans:'Didact Gothic',sans-serif;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--white);font-family:var(--font-sans);overflow-x:hidden;cursor:none}
+  
+  /* Custom cursor */
+  .cursor{position:fixed;width:8px;height:8px;background:var(--white);border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.15s ease;mix-blend-mode:difference}
+  .cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(248,246,241,0.4);border-radius:50%;pointer-events:none;z-index:9998;transition:transform 0.3s ease,width 0.3s,height 0.3s,border-color 0.3s}
+  
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:28px 60px;display:flex;justify-content:space-between;align-items:center;mix-blend-mode:difference}
+  .nav-logo{font-family:var(--font-serif);font-size:22px;letter-spacing:0.3em;font-weight:300;color:var(--white);text-decoration:none}
+  .nav-links{display:flex;gap:40px;list-style:none}
+  .nav-links a{font-size:11px;letter-spacing:0.2em;color:var(--white);text-decoration:none;opacity:0.7;transition:opacity 0.3s;text-transform:uppercase}
+  .nav-links a:hover{opacity:1}
+  .nav-menu{display:flex;gap:4px;flex-direction:column;cursor:pointer}
+  .nav-menu span{width:22px;height:1px;background:var(--white);display:block;transition:0.3s}
+
+  /* HERO */
+  .hero{height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
+  .hero-left{padding:140px 60px 80px;display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:2}
+  .hero-eyebrow{font-size:10px;letter-spacing:0.4em;opacity:0.5;text-transform:uppercase;margin-bottom:40px}
+  .hero-title{font-family:var(--font-serif);font-size:clamp(64px,7vw,110px);line-height:0.9;font-weight:300;font-style:italic;color:var(--white)}
+  .hero-title em{display:block;font-style:normal;font-weight:300}
+  .hero-sub{font-size:11px;letter-spacing:0.15em;opacity:0.5;margin-top:32px;max-width:280px;line-height:1.8}
+  .hero-cta{display:flex;gap:20px;align-items:center}
+  .btn-primary{display:inline-block;background:var(--white);color:var(--black);font-size:10px;letter-spacing:0.3em;text-transform:uppercase;padding:16px 40px;text-decoration:none;transition:0.3s;font-family:var(--font-sans)}
+  .btn-primary:hover{background:var(--accent);color:var(--white)}
+  .btn-ghost{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;opacity:0.5;text-decoration:none;color:var(--white);transition:opacity 0.3s;display:flex;align-items:center;gap:8px}
+  .btn-ghost:hover{opacity:1}
+  .btn-ghost::after{content:'→';font-size:14px}
+  .hero-right{position:relative;overflow:hidden}
+  .hero-img{width:100%;height:100%;object-fit:cover;filter:grayscale(20%) contrast(1.05)}
+  .hero-img-placeholder{width:100%;height:100%;background:linear-gradient(135deg,var(--gray1) 0%,var(--gray2) 50%,var(--gray1) 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .hero-img-placeholder::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 2px,rgba(255,255,255,0.02) 2px,rgba(255,255,255,0.02) 4px)}
+  .hero-model-shape{width:180px;height:340px;background:linear-gradient(180deg,#3a3a3a 0%,#1a1a1a 100%);border-radius:90px 90px 20px 20px;position:relative}
+  .hero-scroll{position:absolute;bottom:40px;left:60px;font-size:9px;letter-spacing:0.3em;opacity:0.3;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+  .hero-scroll::before{content:'';width:40px;height:1px;background:var(--white)}
+  .hero-number{position:absolute;top:140px;right:60px;font-family:var(--font-serif);font-size:200px;line-height:1;opacity:0.04;font-weight:300;pointer-events:none;letter-spacing:-10px}
+
+  /* TICKER */
+  .ticker{background:var(--accent);padding:12px 0;overflow:hidden;white-space:nowrap}
+  .ticker-track{display:inline-flex;animation:ticker 20s linear infinite}
+  .ticker-item{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--black);padding:0 40px}
+  @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* SECTION BASE */
+  .section{padding:120px 60px}
+  .section-label{font-size:9px;letter-spacing:0.4em;text-transform:uppercase;opacity:0.4;margin-bottom:60px;display:flex;align-items:center;gap:16px}
+  .section-label::before{content:'';width:30px;height:1px;background:currentColor}
+
+  /* COLLECTIONS */
+  .collections-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}
+  .collection-item{position:relative;overflow:hidden;cursor:pointer;aspect-ratio:3/4}
+  .collection-bg{width:100%;height:100%;transition:transform 0.6s ease}
+  .collection-bg-1{background:linear-gradient(160deg,#1e1e1e 0%,#111 100%)}
+  .collection-bg-2{background:linear-gradient(160deg,#252520 0%,#151510 100%)}
+  .collection-bg-3{background:linear-gradient(160deg,#1a1a22 0%,#101018 100%)}
+  .collection-item:hover .collection-bg{transform:scale(1.04)}
+  .collection-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 50%);display:flex;flex-direction:column;justify-content:flex-end;padding:32px 28px}
+  .collection-tag{font-size:9px;letter-spacing:0.3em;text-transform:uppercase;opacity:0.5;margin-bottom:8px}
+  .collection-name{font-family:var(--font-serif);font-size:28px;font-weight:300;font-style:italic;line-height:1.1}
+  .collection-price{font-size:11px;letter-spacing:0.1em;opacity:0.5;margin-top:8px}
+  .collection-item:hover .collection-overlay{background:linear-gradient(to top,rgba(0,0,0,0.9) 0%,transparent 60%)}
+  .collection-pattern{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0.06}
+  .collection-pattern svg{width:60%;height:60%}
+
+  /* FEATURED */
+  .featured{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;padding:100px 60px}
+  .featured-img{aspect-ratio:2/3;background:var(--gray1);position:relative;overflow:hidden}
+  .featured-img-inner{width:100%;height:100%;background:linear-gradient(135deg,#1f1f1f,#0d0d0d);display:flex;align-items:center;justify-content:center}
+  .featured-content{}
+  .featured-label{font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--accent);margin-bottom:24px}
+  .featured-title{font-family:var(--font-serif);font-size:clamp(44px,4vw,72px);font-weight:300;line-height:1;margin-bottom:24px}
+  .featured-desc{font-size:13px;line-height:2;opacity:0.5;max-width:380px;margin-bottom:40px}
+  .featured-details{display:flex;gap:40px;margin-bottom:40px}
+  .detail-item{border-left:1px solid var(--gray2);padding-left:16px}
+  .detail-label{font-size:9px;letter-spacing:0.3em;text-transform:uppercase;opacity:0.4;margin-bottom:4px}
+  .detail-val{font-size:13px;opacity:0.8}
+  .size-picker{display:flex;gap:8px;margin-bottom:32px}
+  .size-btn{width:36px;height:36px;border:1px solid var(--gray2);background:transparent;color:var(--gray4);font-size:11px;cursor:pointer;font-family:var(--font-sans);letter-spacing:0.05em;transition:0.2s}
+  .size-btn:hover,.size-btn.active{border-color:var(--white);color:var(--white)}
+  .add-btn{width:100%;padding:18px;background:var(--white);color:var(--black);border:none;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;font-family:var(--font-sans);cursor:pointer;transition:0.3s;margin-bottom:12px}
+  .add-btn:hover{background:var(--accent);color:var(--white)}
+  .wish-btn{width:100%;padding:16px;background:transparent;color:var(--white);border:1px solid var(--gray2);font-size:11px;letter-spacing:0.3em;text-transform:uppercase;font-family:var(--font-sans);cursor:pointer;transition:0.3s}
+  .wish-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* PHILOSOPHY */
+  .philosophy{text-align:center;padding:120px 60px;position:relative}
+  .philosophy-quote{font-family:var(--font-serif);font-size:clamp(28px,4vw,56px);font-weight:300;font-style:italic;line-height:1.4;max-width:800px;margin:0 auto 40px;opacity:0.9}
+  .philosophy-quote em{color:var(--accent)}
+  .philosophy-attr{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;opacity:0.3}
+  .philosophy-line{width:1px;height:80px;background:linear-gradient(to bottom,transparent,var(--accent),transparent);margin:0 auto 40px}
+
+  /* GRID LOOKBOOK */
+  .lookbook{padding:60px}
+  .lookbook-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto;gap:2px}
+  .lb-item{overflow:hidden;position:relative;cursor:pointer}
+  .lb-item:first-child{grid-row:span 2}
+  .lb-bg{width:100%;height:100%;min-height:300px;transition:transform 0.5s ease}
+  .lb-bg-1{background:linear-gradient(135deg,#252525,#101010);min-height:500px}
+  .lb-bg-2{background:linear-gradient(135deg,#1c1c1c,#0e0e0e);min-height:240px}
+  .lb-bg-3{background:linear-gradient(135deg,#1e1e18,#0f0f0a);min-height:240px}
+  .lb-bg-4{background:linear-gradient(135deg,#1a1a24,#0a0a14);min-height:240px}
+  .lb-bg-5{background:linear-gradient(135deg,#1e1818,#100808);min-height:240px}
+  .lb-item:hover .lb-bg{transform:scale(1.05)}
+  .lb-num{position:absolute;top:20px;left:20px;font-family:var(--font-serif);font-size:13px;opacity:0.3}
+
+  /* STORY */
+  .story{display:grid;grid-template-columns:1fr 1fr;padding:0}
+  .story-img{aspect-ratio:1;background:var(--gray1);position:relative;overflow:hidden}
+  .story-img-bg{width:100%;height:100%;background:linear-gradient(135deg,#1a1a1a,#080808)}
+  .story-content{padding:100px 80px;display:flex;flex-direction:column;justify-content:center;background:var(--cream);color:var(--black)}
+  .story-label{font-size:9px;letter-spacing:0.4em;text-transform:uppercase;opacity:0.4;color:var(--black);margin-bottom:32px;display:flex;align-items:center;gap:12px}
+  .story-label::before{content:'';width:24px;height:1px;background:var(--black)}
+  .story-title{font-family:var(--font-serif);font-size:clamp(36px,3vw,56px);font-weight:300;line-height:1.1;color:var(--black);margin-bottom:24px}
+  .story-text{font-size:13px;line-height:2.1;opacity:0.6;color:var(--black);margin-bottom:40px}
+  .story-link{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--black);text-decoration:none;display:flex;align-items:center;gap:12px;opacity:0.7;transition:opacity 0.3s}
+  .story-link:hover{opacity:1}
+  .story-link::after{content:'→';font-size:16px}
+
+  /* FOOTER */
+  footer{background:var(--gray1);padding:80px 60px 40px;border-top:1px solid var(--gray2)}
+  .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:80px}
+  .footer-brand{font-family:var(--font-serif);font-size:32px;font-weight:300;font-style:italic;margin-bottom:16px}
+  .footer-tagline{font-size:11px;opacity:0.4;line-height:1.8;max-width:200px}
+  .footer-col-title{font-size:9px;letter-spacing:0.4em;text-transform:uppercase;opacity:0.4;margin-bottom:24px}
+  .footer-links{list-style:none;display:flex;flex-direction:column;gap:12px}
+  .footer-links a{font-size:12px;opacity:0.5;text-decoration:none;color:var(--white);transition:opacity 0.3s}
+  .footer-links a:hover{opacity:1}
+  .footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--gray2);padding-top:32px}
+  .footer-copy{font-size:10px;opacity:0.3;letter-spacing:0.1em}
+  .footer-social{display:flex;gap:20px}
+  .social-btn{width:32px;height:32px;border:1px solid var(--gray2);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--white);font-size:10px;opacity:0.5;transition:opacity 0.3s}
+  .social-btn:hover{opacity:1}
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .hero-left > *{animation:fadeUp 0.8s ease forwards;opacity:0}
+  .hero-left > *:nth-child(1){animation-delay:0.1s}
+  .hero-left > *:nth-child(2){animation-delay:0.25s}
+  .hero-left > *:nth-child(3){animation-delay:0.4s}
+  .hero-left > *:nth-child(4){animation-delay:0.55s}
+  .hero-right{animation:fadeIn 1.2s ease 0.2s forwards;opacity:0}
+
+  /* MOBILE */
+  @media(max-width:768px){
+    nav{padding:20px 24px}
+    .nav-links{display:none}
+    .hero{grid-template-columns:1fr;height:auto}
+    .hero-left{padding:100px 24px 60px}
+    .hero-right{height:60vw;min-height:300px}
+    .hero-number{display:none}
+    .section{padding:80px 24px}
+    .collections-grid{grid-template-columns:1fr 1fr;gap:2px}
+    .collections-grid .collection-item:last-child{grid-column:span 2}
+    .featured{grid-template-columns:1fr;padding:60px 24px;gap:40px}
+    .philosophy{padding:80px 24px}
+    .lookbook-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+    .lookbook-grid .lb-item:first-child{grid-column:span 2;grid-row:auto}
+    .story{grid-template-columns:1fr}
+    .story-img{aspect-ratio:16/9}
+    .story-content{padding:60px 24px}
+    .footer-top{grid-template-columns:1fr 1fr;gap:40px}
+    .lookbook{padding:24px}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">KEYZZY</a>
+  <ul class="nav-links">
+    <li><a href="#collections">Kolleksiya</a></li>
+    <li><a href="#lookbook">Lookbook</a></li>
+    <li><a href="#story">Biz haqimizda</a></li>
+    <li><a href="#contact">Bog'lanish</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:28px">
+    <span style="font-size:10px;letter-spacing:0.15em;opacity:0.6;cursor:pointer">UZS</span>
+    <svg width="18" height="14" viewBox="0 0 18 14" fill="none" style="cursor:pointer;opacity:0.7">
+      <rect width="18" height="1" fill="white"/><rect y="6.5" width="18" height="1" fill="white"/><rect y="13" width="12" height="1" fill="white"/>
+    </svg>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Toshkent · 2024 — Ilk Kolleksiya</p>
+    <div>
+      <h1 class="hero-title">
+        <em>Zamonaviy </em>
+        <em>Hamda</em>
+        <em>Sokin uslub</em>
+      </h1>
+      <p class="hero-sub">Har bir parcha — bir hissiyot. Minimal shaklda maksimal ifoda. Keyzzy — bu uslub emas, bu hayot tarzi.</p>
+    </div>
+    <div class="hero-cta">
+      <a href="#collections" class="btn-primary">Kolleksiyani Ko'rish</a>
+      <a href="#story" class="btn-ghost">Biz haqimizda</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-placeholder">
+      <div class="hero-model-shape"></div>
+      <div style="position:absolute;bottom:60px;right:40px;text-align:right">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:13px;opacity:0.3;letter-spacing:0.1em">SS '25</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-number">K</div>
+  <div class="hero-scroll">Pastga aylantiring</div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Yangi Kolleksiya 2025</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">Premium Kiyimlar</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">Keyzzy Studio</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">Erkin Yetkazib Berish</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">Yangi Kolleksiya 2025</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">Premium Kiyimlar</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">Keyzzy Studio</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">Erkin Yetkazib Berish</span>
+    <span class="ticker-item">·</span>
+  </div>
+</div>
+
+<!-- COLLECTIONS -->
+<section class="section" id="collections">
+  <div class="section-label">Kolleksiyalar</div>
+
+  <div class="collections-grid">
+
+    <!-- 1-KARTOCHKA -->
+    <div class="collection-item">
+      <div class="collection-bg" style="
+        width:100%;
+        height:100%;
+        background-image:url('https://media1.popsugar-assets.com/files/thumbor/Zyd9OV19T9Vz9Y2j3f_rF3hp9v8=/0x0:2472x3000/fit-in/792x961/filters:format_auto():upscale()/2021/10/15/688/n/1922564/4870040661699eae733878.52504242_.jpg');
+        background-size:cover;
+        background-position:center;
+      ">
+        <div class="collection-pattern">
+          <svg viewBox="0 0 100 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="10" width="60" height="120" rx="2" stroke="white" stroke-width="1"/>
+            <line x1="20" y1="50" x2="80" y2="50" stroke="white" stroke-width="0.5"/>
+            <line x1="35" y1="10" x2="35" y2="130" stroke="white" stroke-width="0.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="collection-overlay">
+        <div class="collection-tag">Asosiy Qator</div>
+        <div class="collection-name">Noir Essentials</div>
+        <div class="collection-price">479 000 UZS — dan</div>
+      </div>
+    </div>
+
+    <!-- 2-KARTOCHKA -->
+    <div class="collection-item">
+      <div class="collection-bg" style="
+        width:100%;
+        height:100%;
+        background-image:url('https://fabfashionfix.com/wp-content/uploads/2013/02/Zara-womenswear-spring-summer-2013-ad-campaign-preview-glamour-boys-inc-01.jpg');
+        background-size:cover;
+        background-position:center;
+      ">
+        <div class="collection-pattern">
+          <svg viewBox="0 0 100 140" fill="none">
+            <circle cx="50" cy="50" r="35" stroke="white" stroke-width="0.8"/>
+            <circle cx="50" cy="50" r="20" stroke="white" stroke-width="0.5"/>
+            <line x1="50" y1="15" x2="50" y2="130" stroke="white" stroke-width="0.3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="collection-overlay">
+        <div class="collection-tag">Yoz Qatori</div>
+        <div class="collection-name">Blanc Studio</div>
+        <div class="collection-price">320 000 UZS — dan</div>
+      </div>
+    </div>
+
+    <!-- 3-KARTOCHKA -->
+    <div class="collection-item">
+      <div class="collection-bg" style="
+        width:100%;
+        height:100%;
+        background-image:url('https://mediaslide-europe.storage.googleapis.com/success/news_pictures/2019/11/large-1573832408-302323ee3558d61222e45f70aae3bf40.jpg');
+        background-size:cover;
+        background-position:center;
+      ">
+        <div class="collection-pattern">
+          <svg viewBox="0 0 100 140" fill="none">
+            <polygon points="50,10 90,130 10,130" stroke="white" stroke-width="0.8"/>
+            <polygon points="50,40 75,110 25,110" stroke="white" stroke-width="0.4"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="collection-overlay">
+        <div class="collection-tag">Limited</div>
+        <div class="collection-name">Obsidian Edit</div>
+        <div class="collection-price">890 000 UZS — dan</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FEATURED PRODUCT -->
+<section class="featured" id="product">
+  <div class="featured-img">
+    <div class="featured-img-inner">
+      <div style="text-align:center;opacity:0.15">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:80px;font-weight:300">K</div>
+        <div style="font-size:9px;letter-spacing:0.4em;margin-top:8px">KEYZZY</div>
+      </div>
+    </div>
+    <div style="position:absolute;top:24px;left:24px;background:var(--accent);color:#000;font-size:9px;letter-spacing:0.2em;padding:6px 12px;text-transform:uppercase">Yangi</div>
+  </div>
+  <div class="featured-content">
+    <div class="featured-label">Haftaning Tanlovi</div>
+    <h2 class="featured-title">Structured<br>Overcoat</h2>
+    <p class="featured-desc">Toza chiziqlar va zamonaviy kesim bilan yaratilgan bu palto — Keyzzy estetikasining asosiy ifodasi. Italiya junidan to'qilgan premium material.</p>
+    <div class="featured-details">
+      <div class="detail-item">
+        <div class="detail-label">Material</div>
+        <div class="detail-val">Italia Juni</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Rang</div>
+        <div class="detail-val">Qora / Kulrang</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Narx</div>
+        <div class="detail-val">1 290 000 UZS</div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:9px;letter-spacing:0.3em;opacity:0.4;text-transform:uppercase;margin-bottom:10px">O'lcham tanlang</div>
+      <div class="size-picker">
+        <button class="size-btn">XS</button>
+        <button class="size-btn">S</button>
+        <button class="size-btn active">M</button>
+        <button class="size-btn">L</button>
+        <button class="size-btn">XL</button>
+      </div>
+    </div>
+    <button class="add-btn" onclick="showToast()">Savatga Qo'shish</button>
+    <button class="wish-btn">Sevimlilar Ro'yxatiga</button>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section class="philosophy">
+  <div class="philosophy-line"></div>
+  <blockquote class="philosophy-quote">
+    "Haqiqiy uslub — bu ko'p kiyinish emas,<br><em>to'g'ri</em> kiyinishdir."
+  </blockquote>
+  <p class="philosophy-attr">— Keyzzy Manifesti</p>
+</section>
+
+<!-- LOOKBOOK -->
+<div class="lookbook" id="lookbook">
+  <div class="section-label" style="padding:0 0 40px">Lookbook SS '25</div>
+
+  <div class="lookbook-grid">
+
+    <div class="lb-item">
+      <div class="lb-bg" style="
+        background-image:url('https://www.suriaklcc.com.my/wp-content/uploads/2025/09/ZARA-KLCC-IG-01.jpg');
+        background-size:cover;
+        background-position:center;
+        min-height:500px;
+      "></div>
+      <div class="lb-num">01</div>
+    </div>
+
+    <div class="lb-item">
+      <div class="lb-bg" style="
+        background-image:url('https://0d314c86-f76b-45cc-874e-45816116a667.selcdn.net/7f8cca06-144e-48ad-914b-e7bf611d87f8.jpg');
+        background-size:cover;
+        background-position:center;
+        min-height:240px;
+      "></div>
+      <div class="lb-num">02</div>
+    </div>
+
+    <div class="lb-item">
+      <div class="lb-bg" style="
+        background-image:url('https://i.mdel.net/i/db/2021/9/1569049/1569049-800w.jpg');
+        background-size:cover;
+        background-position:center;
+        min-height:240px;
+      "></div>
+      <div class="lb-num">03</div>
+    </div>
+
+    <div class="lb-item">
+      <div class="lb-bg" style="
+        background-image:url('https://wwd.com/wp-content/uploads/2023/01/6215_22_13_EXT.jpg?w=1000&h=563&crop=1');
+        background-size:cover;
+        background-position:center;
+        min-height:240px;
+      "></div>
+      <div class="lb-num">04</div>
+    </div>
+
+    <div class="lb-item">
+      <div class="lb-bg" style="
+        background-image:url('https://wwd.com/wp-content/uploads/2025/11/zara-Ludovic-Saint-Sernin-event-LM-001.jpg?w=1000&h=563&crop=1');
+        background-size:cover;
+        background-position:center;
+        min-height:240px;
+      "></div>
+      <div class="lb-num">05</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- STORY -->
+<section class="story" id="story">
+  <div class="story-img">
+    <div class="story-img-bg" style="display:flex;align-items:center;justify-content:center">
+      <div style="text-align:center;opacity:0.08">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:160px;font-weight:300;line-height:1">K</div>
+      </div>
+    </div>
+  </div>
+  <div class="story-content">
+    <div class="story-label">Bizning Hikoya</div>
+    <h2 class="story-title">Toshkentdan<br>Dunyoga</h2>
+    <p class="story-text">Keyzzy 2024-yilda Toshkentda tug'ildi. Biz mahalliy iste'dodlar va xalqaro standartlarni birlashtirgan holda, Markaziy Osiyoning birinchi haqiqiy minimal fashion brendini yaratdik. Har bir parcha — bu she'r. Har bir kesim — bu so'zsiz dialog.</p>
+    <a href="#" class="story-link">To'liq hikoyani o'qing</a>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section style="padding:100px 60px;text-align:center;border-top:1px solid #1a1a1a" id="contact">
+  <div style="font-size:9px;letter-spacing:0.4em;text-transform:uppercase;opacity:0.4;margin-bottom:24px">Yangiliklar</div>
+  <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,64px);font-weight:300;font-style:italic;margin-bottom:16px">Birinchilar orasida bo'ling</h2>
+  <p style="font-size:12px;opacity:0.4;margin-bottom:48px;letter-spacing:0.05em">Yangi kolleksiyalar va eksklyuziv takliflardan birinchi bo'lib xabar toping</p>
+  <div style="display:flex;max-width:480px;margin:0 auto;border:1px solid #2a2a2a">
+    <input type="email" placeholder="Elektron pochta manzilingiz" style="flex:1;background:transparent;border:none;padding:16px 20px;color:var(--white);font-family:'Didact Gothic',sans-serif;font-size:12px;letter-spacing:0.05em;outline:none" id="emailInput">
+    <button onclick="subscribeEmail()" style="background:var(--white);color:var(--black);border:none;padding:16px 28px;font-size:10px;letter-spacing:0.25em;text-transform:uppercase;cursor:pointer;font-family:'Didact Gothic',sans-serif;white-space:nowrap;transition:0.3s" onmouseover="this.style.background='#c8a96e';this.style.color='white'" onmouseout="this.style.background='white';this.style.color='black'">Obuna</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">Keyzzy</div>
+      <p class="footer-tagline">Minimal estetika. Maksimal ifoda. Toshkent ruhi bilan yaratilgan.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Do'kon</div>
+      <ul class="footer-links">
+        <li><a href="#">Yangi Kelganlar</a></li>
+        <li><a href="#">Ayollar</a></li>
+        <li><a href="#">Erkaklar</a></li>
+        <li><a href="#">Aksessuarlar</a></li>
+        <li><a href="#">Sale</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Mijoz</div>
+      <ul class="footer-links">
+        <li><a href="#">Yetkazib Berish</a></li>
+        <li><a href="#">Qaytarish</a></li>
+        <li><a href="#">O'lcham Jadvali</a></li>
+        <li><a href="#">Buyurtmani Kuzatish</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Ijtimoiy</div>
+      <ul class="footer-links">
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Telegram</a></li>
+        <li><a href="#">TikTok</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Keyzzy. Barcha huquqlar himoyalangan.</div>
+    <div class="footer-copy">Toshkent, O'zbekiston</div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:40px;right:40px;background:var(--white);color:var(--black);padding:16px 28px;font-size:11px;letter-spacing:0.15em;transform:translateY(100px);transition:transform 0.4s ease;z-index:200;display:none">
+  ✓ Savatga qo'shildi
+</div>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=(mx-4)+'px';cursor.style.top=(my-4)+'px';
+});
+function animRing(){
+  rx+=(mx-rx-18)*0.12;ry+=(my-ry-18)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('button,a,.collection-item,.lb-item,.size-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='56px';ring.style.height='56px';ring.style.borderColor='rgba(200,169,110,0.6)'});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='rgba(248,246,241,0.4)'});
+});
+
+// Size picker
+document.querySelectorAll('.size-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Toast
+function showToast(){
+  const t=document.getElementById('toast');
+  t.style.display='block';
+  setTimeout(()=>t.style.transform='translateY(0)',10);
+  setTimeout(()=>{t.style.transform='translateY(100px)';setTimeout(()=>t.style.display='none',400);},2800);
+}
+
+// Email subscribe
+function subscribeEmail(){
+  const v=document.getElementById('emailInput').value;
+  if(v&&v.includes('@')){
+    document.getElementById('emailInput').value='';
+    const t=document.getElementById('toast');
+    t.textContent='✓ Muvaffaqiyatli obuna bo\'ldingiz';
+    t.style.display='block';
+    setTimeout(()=>t.style.transform='translateY(0)',10);
+    setTimeout(()=>{t.style.transform='translateY(100px)';setTimeout(()=>{t.style.display='none';t.textContent='✓ Savatga qo\'shildi';},400);},2800);
+  }
+}
+
+// Scroll animations
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}
+  });
+},{threshold:0.1});
+document.querySelectorAll('.collection-item,.lb-item,.featured-content,.story-content,.philosophy-quote').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(20px)';el.style.transition='opacity 0.7s ease,transform 0.7s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin</title></head>
+<body style="background:#000;color:#fff;padding:30px">
+
+<script>
+if(localStorage.getItem("auth")!=="true"){location='login.html'}
+</script>
+
+<h1>Admin Panel</h1>
+
+<input id="name" placeholder="nomi">
+<input id="price" placeholder="narx">
+<input type="file" id="img">
+<button onclick="add()">Qo'shish</button>
+
+<div id="list"></div>
+
+<script>
+const API='/products';
+
+async function upload(){
+ const file = img.files[0];
+ if(!file) return "";
+ const fd = new FormData();
+ fd.append("image", file);
+ const res = await fetch('/upload',{method:'POST',body:fd});
+ const d = await res.json();
+ return d.image;
+}
+
+async function add(){
+ const image = await upload();
+ await fetch(API,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body: JSON.stringify({name:name.value,price:price.value,image})
+ });
+ load();
+}
+
+async function del(id){
+ await fetch(API+'/'+id,{method:'DELETE'});
+ load();
+}
+
+async function load(){
+ const res = await fetch(API);
+ const data = await res.json();
+ list.innerHTML='';
+ data.forEach(p=>{
+   list.innerHTML += `<div>${p.name} - ${p.price} <button onclick="del(${p.id})">X</button></div>`;
+ });
+}
+load();
+</script>
+
+</body>
+</html>
